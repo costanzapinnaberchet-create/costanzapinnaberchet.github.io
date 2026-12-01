@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👩‍🍳 Cosa cuciniamo nel weekend lungo?</title>
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --bg2:       #f5f4f0;
+      --bg3:       #eeedea;
+      --bg-info:   #e6f1fb;
+      --bg-success:#eaf3de;
+      --bg-warn:   #faeeda;
+      --text:      #1a1a18;
+      --text2:     #5f5e5a;
+      --text3:     #888780;
+      --text-info: #185fa5;
+      --text-suc:  #3b6d11;
+      --text-warn: #854f0b;
+      --border:    rgba(0,0,0,0.10);
+      --border2:   rgba(0,0,0,0.18);
+      --border-info: #378add;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #1c1c1a;
+        --bg2:       #252523;
+        --bg3:       #2e2e2b;
+        --bg-info:   #042c53;
+        --bg-success:#173404;
+        --bg-warn:   #412402;
+        --text:      #e8e6de;
+        --text2:     #9c9a92;
+        --text3:     #6b6a63;
+        --text-info: #85b7eb;
+        --text-suc:  #c0dd97;
+        --text-warn: #fac775;
+        --border:    rgba(255,255,255,0.10);
+        --border2:   rgba(255,255,255,0.18);
+        --border-info: #378add;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 16px;
+      border: 0.5px solid var(--border);
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    }
+
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+    .header p  { font-size: 13px; color: var(--text2); }
+
+    .section { margin-bottom: 1.4rem; }
+    .section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: .07em;
+      color: var(--text3); margin-bottom: 8px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content:''; flex:1; border-top: 0.5px solid var(--border); }
+    .section-note { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .opt-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      background: var(--bg);
+    }
+    .opt-card:hover { border-color: var(--border2); background: var(--bg2); }
+    .opt-card.selected { border: 2px solid var(--border-info); background: var(--bg-info); }
+    .opt-card.done { cursor: default; }
+    .opt-card.done:not(.selected):hover { background: var(--bg); border-color: var(--border); }
+    .opt-card.selected .opt-title { color: var(--text-info); }
+    .opt-card.selected .opt-sub   { color: var(--text-info); opacity: .75; }
+
+    .opt-icon  { font-size: 22px; margin-bottom: 5px; display: block; line-height: 1; }
+    .opt-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .opt-sub   { font-size: 11px; color: var(--text2); margin-bottom: 6px; line-height: 1.45; }
+
+    .badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 500; }
+    .b-easy { background: var(--bg-success); color: var(--text-suc); }
+    .b-mid  { background: var(--bg-warn); color: var(--text-warn); }
+    .b-hard { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); }
+
+    /* Bars */
+    .bar-wrap { margin-top: 7px; display: flex; align-items: center; gap: 5px; opacity: 0; transition: opacity .4s; }
+    .bar-wrap.show { opacity: 1; }
+    .bar-track { flex:1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 2px; transition: width .55s ease; width: 0%; }
+    .c0{background:#378ADD} .c1{background:#1D9E75} .c2{background:#D85A30}
+    .c3{background:#7F77DD} .c4{background:#BA7517} .c5{background:#185FA5}
+    .c6{background:#0F6E56} .c7{background:#993556} .c8{background:#639922}
+    .bar-num { font-size: 10px; color: var(--text2); min-width: 12px; text-align: right; }
+
+    /* Podio */
+    .podium {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 12px 14px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .podium.show { display: block; }
+    .podium strong { font-weight: 500; }
+
+    /* Actions */
+    .progress { font-size: 12px; color: var(--text3); text-align: center; margin-top: .85rem; }
+    .progress strong { color: var(--text2); }
+
+    .action-row { display: flex; gap: 10px; margin-top: 1.25rem; }
+    .btn {
+      flex:1; padding: 10px; font-size: 14px;
+      border-radius: var(--radius-md); cursor: pointer;
+      border: 0.5px solid var(--border2);
+      background: transparent; color: var(--text);
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--bg2); }
+    .btn.primary {
+      background: var(--text); color: var(--bg);
+      border-color: transparent;
+    }
+    .btn.primary:hover { opacity: .85; }
+    .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text); color: var(--bg);
+      padding: 8px 20px; border-radius: 99px; font-size: 13px;
+      opacity: 0; transition: opacity .2s, transform .2s;
+      pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.25rem 1rem; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>👩‍🍳 Cosa cuciniamo nel weekend lungo?</h1>
+    <p>Scegli tutte le ricette che ti ispirano</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Piatti principali</div>
+    <div class="section-note">risposte multiple possibili</div>
+    <div class="grid-2" id="grid-main"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Contorni & sfizi</div>
+    <div class="grid-2" id="grid-side"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Dolci</div>
+    <div class="grid-3" id="grid-dessert"></div>
+  </div>
+
+  <p class="progress">Ricette selezionate: <strong id="sel-count">0</strong> su <strong>9</strong></p>
+
+  <div class="podium" id="podium"></div>
+
+  <div class="action-row">
+    <button class="btn" onclick="resetAll()">Ricomincia</button>
+    <button class="btn primary" id="vote-btn" onclick="vote()" disabled>Conferma ↗</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RECIPES = [
+  // piatti principali
+  { id: 0, grid: 'main',    icon: '🍣', name: 'Sushi',             sub: 'Nigiri, maki e uramaki fatti a mano',       badge: ['impegnativo', 'b-hard'] },
+  { id: 1, grid: 'main',    icon: '🍕', name: 'Pizza homemade',    sub: 'Impasto con lievitazione lunga, farcita a piacere', badge: ['media', 'b-mid'] },
+  { id: 2, grid: 'main',    icon: '🍝', name: 'Carbonara',         sub: 'Guanciale, uova, pecorino — niente panna!', badge: ['veloce', 'b-easy'] },
+  { id: 3, grid: 'main',    icon: '🍔', name: 'Hamburger gourmet', sub: 'Bun fatto in casa, cheddar, cipolla caramellata', badge: ['media', 'b-mid'] },
+  // contorni
+  { id: 4, grid: 'side',    icon: '🥔', name: 'Patate al forno',   sub: 'Croccanti fuori, morbide dentro, rosmarino', badge: ['facile', 'b-easy'] },
+  { id: 5, grid: 'side',    icon: '🍆', name: 'Polpette di melanzane', sub: 'Vegetariane, filanti, con sugo al basilico', badge: ['facile', 'b-easy'] },
+  // dolci
+  { id: 6, grid: 'dessert', icon: '🍰', name: 'Cheesecake',        sub: 'Base biscotto, crema e topping a scelta',   badge: ['media', 'b-mid'] },
+  { id: 7, grid: 'dessert', icon: '☕', name: 'Tiramisù',          sub: 'Il classico, senza cottura',                badge: ['facile', 'b-easy'] },
+  { id: 8, grid: 'dessert', icon: '🍫', name: 'Sacher torte',      sub: 'Cioccolato e confettura di albicocche',     badge: ['impegnativo', 'b-hard'] },
+];
+
+const votes = Array(RECIPES.length).fill(0);
+let selected = new Set();
+let hasVoted = false;
+
+/* Render cards */
+RECIPES.forEach(r => {
+  const el = document.createElement('div');
+  el.className = 'opt-card';
+  el.dataset.id = r.id;
+  el.onclick = () => pick(el);
+  el.innerHTML = `
+    <span class="opt-icon">${r.icon}</span>
+    <p class="opt-title">${r.name}</p>
+    <p class="opt-sub">${r.sub}</p>
+    <span class="badge ${r.badge[1]}">${r.badge[0]}</span>
+    <div class="bar-wrap" id="b-${r.id}">
+      <div class="bar-track"><div class="bar-fill c${r.id}" id="f-${r.id}"></div></div>
+      <span class="bar-num" id="n-${r.id}">0</span>
+    </div>`;
+  document.getElementById('grid-' + r.grid).appendChild(el);
+});
+
+function checkReady() {
+  document.getElementById('vote-btn').disabled = selected.size === 0;
+  document.getElementById('sel-count').textContent = selected.size;
+}
+
+function pick(card) {
+  if (hasVoted) return;
+  const id = parseInt(card.dataset.id);
+  card.classList.toggle('selected');
+  if (card.classList.contains('selected')) selected.add(id);
+  else selected.delete(id);
+  checkReady();
+}
+
+function vote() {
+  if (hasVoted) return;
+  selected.forEach(i => votes[i]++);
+  hasVoted = true;
+  document.getElementById('vote-btn').disabled = true;
+  document.querySelectorAll('.opt-card').forEach(c => c.classList.add('done'));
+  showBars();
+  showPodium();
+  showToast('Voto registrato! 🎉');
+}
+
+function showBars() {
+  const total = votes.reduce((a, b) => a + b, 0) || 1;
+  RECIPES.forEach(r => {
+    const pct = Math.round(votes[r.id] / total * 100);
+    document.getElementById(`b-${r.id}`).classList.add('show');
+    document.getElementById(`n-${r.id}`).textContent = votes[r.id];
+    setTimeout(() => { document.getElementById(`f-${r.id}`).style.width = pct + '%'; }, 60);
+  });
+}
+
+function showPodium() {
+  const max = Math.max(...votes);
+  if (max === 0) return;
+  const winners = RECIPES.filter(r => votes[r.id] === max);
+  const p = document.getElementById('podium');
+  p.innerHTML = `🏆 <strong>In testa:</strong> ` +
+    winners.map(r => `${r.icon} ${r.name}`).join(' · ') +
+    ` <span style="color:var(--text3)">(${max} vot${max === 1 ? 'o' : 'i'})</span>`;
+  p.classList.add('show');
+}
+
+function resetAll() {
+  hasVoted = false;
+  selected = new Set();
+  votes.fill(0);
+  document.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected', 'done'));
+  RECIPES.forEach(r => {
+    document.getElementById(`b-${r.id}`).classList.remove('show');
+    document.getElementById(`f-${r.id}`).style.width = '0%';
+    document.getElementById(`n-${r.id}`).textContent = '0';
+  });
+  document.getElementById('podium').classList.remove('show');
+  document.getElementById('sel-count').textContent = '0';
+  document.getElementById('vote-btn').disabled = true;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
