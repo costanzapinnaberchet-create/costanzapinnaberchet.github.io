@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❤️ Ami o odi? — gioco di coppia</title>
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --bg2:       #f5f4f0;
+      --bg3:       #eeedea;
+      --bg-info:   #e6f1fb;
+      --bg-success:#eaf3de;
+      --bg-warn:   #faeeda;
+      --text:      #1a1a18;
+      --text2:     #5f5e5a;
+      --text3:     #888780;
+      --text-info: #185fa5;
+      --text-suc:  #3b6d11;
+      --text-warn: #854f0b;
+      --border:    rgba(0,0,0,0.10);
+      --border2:   rgba(0,0,0,0.18);
+      --border-info: #378add;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #1c1c1a;
+        --bg2:       #252523;
+        --bg3:       #2e2e2b;
+        --bg-info:   #042c53;
+        --bg-success:#173404;
+        --bg-warn:   #412402;
+        --text:      #e8e6de;
+        --text2:     #9c9a92;
+        --text3:     #6b6a63;
+        --text-info: #85b7eb;
+        --text-suc:  #c0dd97;
+        --text-warn: #fac775;
+        --border:    rgba(255,255,255,0.10);
+        --border2:   rgba(255,255,255,0.18);
+        --border-info: #378add;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 16px;
+      border: 0.5px solid var(--border);
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    }
+
+    .header { text-align: center; margin-bottom: 1.5rem; }
+    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+    .header p  { font-size: 13px; color: var(--text2); }
+
+    .section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: .07em;
+      color: var(--text3); margin: 1.2rem 0 8px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content:''; flex:1; border-top: 0.5px solid var(--border); }
+
+    input[type=text] {
+      width: 100%; padding: 10px 12px; font-size: 14px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text); margin-bottom: 8px;
+    }
+    input[type=text]:focus { outline: 2px solid var(--border-info); outline-offset: 0; }
+
+    .seg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .seg-btn {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 6px; text-align: center; cursor: pointer;
+      background: var(--bg); color: var(--text);
+      transition: border-color .15s, background .15s;
+      font-size: 12px; line-height: 1.4;
+    }
+    .seg-btn strong { display: block; font-size: 15px; font-weight: 500; }
+    .seg-btn:hover { border-color: var(--border2); background: var(--bg2); }
+    .seg-btn.selected { border: 2px solid var(--border-info); background: var(--bg-info); color: var(--text-info); }
+
+    /* Scoreboard */
+    .scoreboard { display: flex; gap: 8px; margin-bottom: 1rem; }
+    .score-pill {
+      flex: 1; padding: 8px 10px; border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border); background: var(--bg2);
+      text-align: center; font-size: 12px; color: var(--text2);
+    }
+    .score-pill b { display: block; font-size: 20px; font-weight: 500; color: var(--text); }
+    .score-pill.active { border: 2px solid var(--border-info); background: var(--bg-info); }
+    .score-pill.active b, .score-pill.active { color: var(--text-info); }
+    .progress { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 1rem; }
+
+    /* Game card */
+    .big-card {
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg2);
+      padding: 1.6rem 1.2rem;
+      text-align: center;
+      margin-bottom: 1.1rem;
+    }
+    .big-icon { font-size: 44px; display: block; line-height: 1; margin-bottom: 10px; }
+    .big-q { font-size: 12px; color: var(--text3); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+    .big-t { font-size: 18px; font-weight: 500; line-height: 1.35; }
+
+    .prompt { text-align: center; font-size: 14px; color: var(--text2); margin-bottom: 1rem; line-height: 1.5; }
+    .prompt strong { color: var(--text); font-weight: 500; }
+
+    .choice-row { display: flex; gap: 10px; }
+    .choice {
+      flex: 1; padding: 16px 8px; font-size: 15px; font-weight: 500;
+      border-radius: var(--radius-lg); cursor: pointer;
+      border: 0.5px solid var(--border2); background: var(--bg); color: var(--text);
+      transition: background .15s, border-color .15s;
+    }
+    .choice:hover { background: var(--bg2); }
+    .choice.love:hover { border-color: #993556; }
+    .choice.hate:hover { border-color: var(--border-info); }
+
+    .center-msg { text-align: center; padding: 1.5rem 0; }
+    .center-msg .big-icon { margin-bottom: 14px; }
+    .center-msg p { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: .4rem; }
+    .center-msg p strong { color: var(--text); font-weight: 500; }
+
+    .reveal-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+    .reveal-box {
+      flex: 1; border: 0.5px solid var(--border); border-radius: var(--radius-lg);
+      padding: 10px 8px; text-align: center; font-size: 12px; color: var(--text2);
+    }
+    .reveal-box b { display: block; font-size: 16px; font-weight: 500; color: var(--text); margin-top: 4px; }
+
+    .banner {
+      text-align: center; padding: 12px; border-radius: var(--radius-lg);
+      font-size: 14px; font-weight: 500; margin-bottom: 1rem;
+    }
+    .banner.ok  { background: var(--bg-success); color: var(--text-suc); }
+    .banner.bad { background: var(--bg-warn); color: var(--text-warn); }
+
+    .action-row { display: flex; gap: 10px; margin-top: 1rem; }
+    .btn {
+      flex:1; padding: 11px; font-size: 14px;
+      border-radius: var(--radius-md); cursor: pointer;
+      border: 0.5px solid var(--border2);
+      background: transparent; color: var(--text);
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--bg2); }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: transparent; }
+    .btn.primary:hover { opacity: .85; }
+    .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .final-title { text-align: center; font-size: 20px; font-weight: 500; margin: .4rem 0 .3rem; }
+    .final-sub { text-align: center; font-size: 13px; color: var(--text2); margin-bottom: 1.2rem; }
+    .surprise-list { list-style: none; }
+    .surprise-list li {
+      font-size: 13px; padding: 8px 0; border-bottom: 0.5px solid var(--border);
+      display: flex; justify-content: space-between; gap: 10px; color: var(--text2);
+    }
+    .surprise-list li span:first-child { color: var(--text); }
+    .surprise-list li span:last-child { white-space: nowrap; }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card" id="app"></div>
+
+<script>
+const ITEMS = [
+  { i: '🍝', t: 'Spezzare gli spaghetti nella pentola' },
+  { i: '🥛', t: 'Latte freddo con biscotti inzuppati' },
+  { i: '🍫', t: 'Nutella sul pane salato' },
+  { i: '🧀', t: 'Formaggio grattugiato sulla pasta al pesce' },
+  { i: '🥚', t: 'Uova sode con il tuorlo ancora liquido' },
+  { i: '🍯', t: 'Miele sul formaggio' },
+  { i: '🛏️', t: 'Rifare il letto ogni mattina' },
+  { i: '🥄', t: 'Assaggiare dal piatto dell\'altro' },
+  { i: '📺', t: 'Guardare serie con il volume bassissimo' },
+  { i: '💡', t: 'Dormire con una luce accesa' },
+  { i: '🚪', t: 'Lasciare le ante dell\'armadio aperte' },
+  { i: '🧦', t: 'Mettere calzini spaiati di proposito' },
+  { i: '🕐', t: 'Arrivare sempre 15 minuti prima' },
+  { i: '🗂️', t: 'Ordinare la libreria per colore' },
+  { i: '🚿', t: 'Lavarsi i capelli ogni giorno' },
+  { i: '🤫', t: 'Stare seduti in silenzio senza parlare' },
+  { i: '🎁', t: 'Aprire i regali subito, senza aspettare Natale' },
+  { i: '🍿', t: 'Parlare durante i film' },
+  { i: '🗺️', t: 'Organizzare un viaggio al minuto' },
+  { i: '📞', t: 'Chiamare invece di scrivere messaggi' },
+  { i: '🎄', t: 'Albero finto riutilizzato ogni anno' },
+  { i: '🧣', t: 'Sciarpe e cappelli indossati anche in casa' },
+  { i: '🎵', t: 'Musica natalizia già a novembre' },
+  { i: '🔁', t: 'Ascoltare la stessa canzone in loop per ore' },
+  { i: '🍽️', t: 'Mangiare in piedi in cucina mentre si cucina' },
+  { i: '💬', t: 'Lasciare i messaggi letti senza rispondere per ore' },
+  { i: '🪟', t: 'Aprire la finestra ogni mattina anche con zero gradi' },
+  { i: '🎧', t: 'Addormentarsi con un podcast acceso' },
+  { i: '🗣️', t: 'Parlare da soli ad alta voce' },
+  { i: '📸', t: 'Scorrere a caso vecchie foto e chat' },
+  { i: '🛒', t: 'Fare la spesa senza lista, girovagando' },
+  { i: '📦', t: 'Tenere scatole e confezioni "perché possono servire"' },
+  { i: '🧸', t: 'Conservare oggetti d\'infanzia' },
+  { i: '🕯️', t: 'Candele profumate sempre accese in casa' },
+  { i: '🖼️', t: 'Pareti piene di foto incorniciate' },
+  { i: '💿', t: 'Ascoltare un album intero, senza saltare' },
+  { i: '📖', t: 'Rileggere più volte lo stesso libro' },
+  { i: '🍵', t: 'Tè lasciato in infusione fino a diventare fortissimo' },
+  { i: '🔮', t: 'Indovinare ad alta voce il finale dei film' },
+  { i: '🥣', t: 'Cereali ammorbiditi nel latte, non croccanti' },
+];
+
+const S = {
+  phase: 'setup',
+  names: ['', ''],
+  total: 20,
+  scores: [0, 0],
+  deck: [],
+  idx: 0,
+  subjAns: null,
+  guessAns: null,
+  wasRight: false,
+  bonusDone: false,
+  history: [],
+};
+
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const nm = i => S.names[i] || ('Giocatore ' + (i + 1));
+const subj = () => S.idx % 2;
+const guesser = () => 1 - subj();
+const ansLove = a => a === 'love';
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ---------- Azioni ---------- */
+function setTotal(n) { S.total = n; render(); }
+
+function startGame() {
+  const a = document.getElementById('n0'), b = document.getElementById('n1');
+  if (a) S.names[0] = a.value.trim();
+  if (b) S.names[1] = b.value.trim();
+  S.deck = shuffle(ITEMS).slice(0, S.total);
+  S.scores = [0, 0];
+  S.idx = 0;
+  S.history = [];
+  S.phase = 'subject';
+  render();
+}
+function answerSubject(a) { S.subjAns = a; S.phase = 'handoff'; render(); }
+function goGuess() { S.phase = 'guess'; render(); }
+function answerGuess(a) {
+  S.guessAns = a;
+  S.wasRight = a === S.subjAns;
+  S.bonusDone = false;
+  if (S.wasRight) S.scores[guesser()]++;
+  S.history.push({ item: S.deck[S.idx], subject: subj(), ans: S.subjAns, right: S.wasRight });
+  S.phase = 'reveal';
+  render();
+}
+function bonus() {
+  if (S.bonusDone || !S.wasRight) return;
+  S.scores[guesser()]++;
+  S.bonusDone = true;
+  render();
+}
+function next() {
+  S.idx++;
+  S.phase = S.idx >= S.deck.length ? 'final' : 'subject';
+  render();
+}
+function backToSetup() { S.phase = 'setup'; render(); }
+
+/* ---------- Viste ---------- */
+function scoreboard() {
+  const active = (S.phase === 'subject' || S.phase === 'handoff') ? subj()
+               : (S.phase === 'guess' || S.phase === 'reveal') ? guesser() : -1;
+  return `
+    <div class="scoreboard">
+      ${[0, 1].map(i => `
+        <div class="score-pill ${active === i ? 'active' : ''}">
+          ${esc(nm(i))}<b>${S.scores[i]}</b>
+        </div>`).join('')}
+    </div>
+    <p class="progress">Carta ${S.idx + 1} di ${S.deck.length}</p>`;
+}
+
+function itemCard(label) {
+  const it = S.deck[S.idx];
+  return `
+    <div class="big-card">
+      <span class="big-icon">${it.i}</span>
+      <p class="big-q">${label}</p>
+      <p class="big-t">${esc(it.t)}</p>
+    </div>`;
+}
+
+function viewSetup() {
+  return `
+    <div class="header">
+      <h1>❤️ Ami o odi?</h1>
+      <p>Indovina cosa pensa l'altro, una carta alla volta</p>
+    </div>
+
+    <div class="section-label">Chi gioca</div>
+    <input type="text" id="n0" placeholder="Nome giocatore 1" value="${esc(S.names[0])}" maxlength="20" />
+    <input type="text" id="n1" placeholder="Nome giocatore 2" value="${esc(S.names[1])}" maxlength="20" />
+
+    <div class="section-label">Quante carte</div>
+    <div class="seg">
+      ${[[10,'Breve'],[20,'Media'],[40,'Tutte']].map(([n, l]) => `
+        <div class="seg-btn ${S.total === n ? 'selected' : ''}" onclick="setTotal(${n})">
+          <strong>${n}</strong>${l}
+        </div>`).join('')}
+    </div>
+
+    <div class="section-label">Come si gioca</div>
+    <p class="prompt" style="text-align:left">
+      Esce una carta. Chi è "di turno" risponde <strong>in segreto</strong> se ama o odia la cosa;
+      poi si passa il telefono all'altro, che prova a indovinare. Ogni risposta giusta vale 1 punto,
+      +1 bonus se indovina anche il perché. I ruoli si alternano a ogni carta.
+    </p>
+
+    <div class="action-row">
+      <button class="btn primary" onclick="startGame()">Inizia a giocare ↗</button>
+    </div>`;
+}
+
+function viewSubject() {
+  return `
+    ${scoreboard()}
+    <p class="prompt">Tocca a <strong>${esc(nm(subj()))}</strong>: rispondi in segreto.<br>
+      ${esc(nm(guesser()))}, guarda altrove 🙈</p>
+    ${itemCard('Tu ami o odi…')}
+    <div class="choice-row">
+      <button class="choice love" onclick="answerSubject('love')">❤️ Amo</button>
+      <button class="choice hate" onclick="answerSubject('hate')">🙅 Odio</button>
+    </div>`;
+}
+
+function viewHandoff() {
+  return `
+    ${scoreboard()}
+    <div class="center-msg">
+      <span class="big-icon">🔒</span>
+      <p>Risposta salvata.</p>
+      <p>Passa il telefono a <strong>${esc(nm(guesser()))}</strong>.</p>
+    </div>
+    <div class="action-row">
+      <button class="btn primary" onclick="goGuess()">Sono pronto/a →</button>
+    </div>`;
+}
+
+function viewGuess() {
+  return `
+    ${scoreboard()}
+    <p class="prompt"><strong>${esc(nm(guesser()))}</strong>, secondo te
+      <strong>${esc(nm(subj()))}</strong> ama o odia…</p>
+    ${itemCard('Ama o odia…')}
+    <div class="choice-row">
+      <button class="choice love" onclick="answerGuess('love')">❤️ Ama</button>
+      <button class="choice hate" onclick="answerGuess('hate')">🙅 Odia</button>
+    </div>`;
+}
+
+function viewReveal() {
+  const g = guesser(), s = subj();
+  const lab = a => ansLove(a) ? '❤️ Ama' : '🙅 Odia';
+  const last = S.idx + 1 >= S.deck.length;
+  return `
+    ${scoreboard()}
+    ${itemCard('La carta era')}
+    <div class="reveal-row">
+      <div class="reveal-box">${esc(nm(s))} ha risposto<b>${lab(S.subjAns)}</b></div>
+      <div class="reveal-box">${esc(nm(g))} aveva detto<b>${lab(S.guessAns)}</b></div>
+    </div>
+    ${S.wasRight
+      ? `<div class="banner ok">✅ Indovinato! +1 punto a ${esc(nm(g))}</div>`
+      : `<div class="banner bad">😅 Sbagliato! Nessun punto</div>`}
+    ${S.wasRight ? `
+      <button class="btn" style="width:100%;margin-bottom:.5rem" onclick="bonus()" ${S.bonusDone ? 'disabled' : ''}>
+        ${S.bonusDone ? '⭐ Bonus assegnato' : '⭐ Ha indovinato anche il perché? +1'}
+      </button>` : ''}
+    <div class="action-row">
+      <button class="btn primary" onclick="next()">${last ? 'Vedi il risultato 🏁' : 'Prossima carta →'}</button>
+    </div>`;
+}
+
+function viewFinal() {
+  const [a, b] = S.scores;
+  const title = a === b ? '🤝 Pareggio!' : `🏆 Vince ${esc(nm(a > b ? 0 : 1))}!`;
+  const sub = a === b
+    ? 'Vi conoscete alla perfezione. Pegno: preparate la merenda insieme.'
+    : `${esc(nm(a > b ? 1 : 0))} offre la merenda (o fa un massaggio, a scelta del vincitore) 🍪`;
+  const surprises = S.history.filter(h => !h.right);
+  return `
+    <div class="header"><h1>Partita finita</h1></div>
+    <div class="scoreboard">
+      ${[0, 1].map(i => `<div class="score-pill">${esc(nm(i))}<b>${S.scores[i]}</b></div>`).join('')}
+    </div>
+    <p class="final-title">${title}</p>
+    <p class="final-sub">${sub}</p>
+
+    ${surprises.length ? `
+      <div class="section-label">Le sorprese (${surprises.length})</div>
+      <ul class="surprise-list">
+        ${surprises.map(h => `
+          <li><span>${h.item.i} ${esc(h.item.t)}</span>
+              <span>${esc(nm(h.subject))}: ${ansLove(h.ans) ? '❤️ ama' : '🙅 odia'}</span></li>`).join('')}
+      </ul>` : `<p class="final-sub">Nessuna sorpresa: avete indovinato tutto! 🎉</p>`}
+
+    <div class="action-row">
+      <button class="btn" onclick="backToSetup()">Cambia impostazioni</button>
+      <button class="btn primary" onclick="startGame()">Rigioca ↻</button>
+    </div>`;
+}
+
+function render() {
+  const views = {
+    setup: viewSetup, subject: viewSubject, handoff: viewHandoff,
+    guess: viewGuess, reveal: viewReveal, final: viewFinal,
+  };
+  app.innerHTML = views[S.phase]();
+  window.scrollTo(0, 0);
+}
+
+render();
+</script>
+</body>
+</html>
