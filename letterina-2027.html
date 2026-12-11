@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎅 Letterina a Babbo Natale — desideri 2027</title>
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --bg2:       #f5f4f0;
+      --bg3:       #eeedea;
+      --bg-info:   #e6f1fb;
+      --bg-warn:   #faeeda;
+      --paper:     #fffdf6;
+      --text:      #1a1a18;
+      --text2:     #5f5e5a;
+      --text3:     #888780;
+      --text-info: #185fa5;
+      --text-warn: #854f0b;
+      --border:    rgba(0,0,0,0.10);
+      --border2:   rgba(0,0,0,0.18);
+      --border-info: #378add;
+      --border-warn: #ba7517;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #1c1c1a;
+        --bg2:       #252523;
+        --bg3:       #2e2e2b;
+        --bg-info:   #042c53;
+        --bg-warn:   #412402;
+        --paper:     #2a2924;
+        --text:      #e8e6de;
+        --text2:     #9c9a92;
+        --text3:     #6b6a63;
+        --text-info: #85b7eb;
+        --text-warn: #fac775;
+        --border:    rgba(255,255,255,0.10);
+        --border2:   rgba(255,255,255,0.18);
+        --border-info: #378add;
+        --border-warn: #ba7517;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 16px;
+      border: 0.5px solid var(--border);
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.07);
+    }
+
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+    .header p  { font-size: 13px; color: var(--text2); }
+
+    .section { margin-bottom: 1.4rem; }
+    .section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: .07em;
+      color: var(--text3); margin-bottom: 8px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after { content:''; flex:1; border-top: 0.5px solid var(--border); }
+    .section-note { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-2.dense { grid-auto-flow: dense; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+
+    input[type=text] {
+      width: 100%; padding: 10px 12px; font-size: 14px;
+      border: 0.5px solid var(--border2); border-radius: var(--radius-md);
+      background: var(--bg); color: var(--text);
+    }
+    input[type=text]:focus, textarea:focus { outline: 2px solid var(--border-info); outline-offset: 0; }
+
+    .opt-card {
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 13px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      background: var(--bg);
+    }
+    .opt-card:hover { border-color: var(--border2); background: var(--bg2); }
+    .opt-card.selected { border: 2px solid var(--border-info); background: var(--bg-info); }
+    .opt-card.selected .opt-title { color: var(--text-info); }
+    .opt-card.selected .opt-sub   { color: var(--text-info); opacity: .75; }
+    .opt-card.has-input { grid-column: 1 / -1; }
+
+    .opt-icon  { font-size: 22px; margin-bottom: 5px; display: block; line-height: 1; }
+    .opt-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .opt-sub   { font-size: 11px; color: var(--text2); line-height: 1.45; }
+
+    /* Campo obbligatorio dentro il desiderio */
+    .wish-input { display: none; margin-top: 10px; cursor: default; }
+    .opt-card.selected .wish-input { display: block; }
+    .wish-input label { display: block; font-size: 11px; color: var(--text-info); margin-bottom: 4px; }
+    .wish-input input.req { border-color: var(--border-warn); background: var(--bg-warn); }
+
+    /* Desideri personali */
+    .add-row { display: flex; gap: 8px; }
+    .add-row input { flex: 1; }
+    .add-row .btn { flex: 0 0 auto; padding: 10px 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chips:empty { margin-top: 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; padding: 5px 6px 5px 11px; border-radius: 99px;
+      background: var(--bg-info); color: var(--text-info);
+      border: 1px solid var(--border-info);
+    }
+    .chip button {
+      border: none; background: transparent; color: inherit; cursor: pointer;
+      font-size: 14px; line-height: 1; padding: 0 4px;
+    }
+
+    .progress { font-size: 12px; color: var(--text3); text-align: center; margin-top: .85rem; }
+    .progress strong { color: var(--text2); }
+    .req-hint { font-size: 12px; color: var(--text-warn); text-align: center; margin-top: .4rem; min-height: 1em; }
+
+    .action-row { display: flex; gap: 10px; margin-top: 1.25rem; }
+    .btn {
+      flex:1; padding: 10px; font-size: 14px;
+      border-radius: var(--radius-md); cursor: pointer;
+      border: 0.5px solid var(--border2);
+      background: transparent; color: var(--text);
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--bg2); }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: transparent; }
+    .btn.primary:hover { opacity: .85; }
+    .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* Letter */
+    #letter-section { display: none; margin-top: 2rem; }
+    #letter-section.show { display: block; }
+    .paper {
+      background: var(--paper);
+      border: 0.5px solid var(--border2);
+      border-radius: 6px;
+      padding: 6px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      background-image: repeating-linear-gradient(transparent, transparent 27px, var(--border) 28px);
+      background-size: 100% 28px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 320px;
+      resize: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 28px;
+      padding: 8px 16px;
+      overflow: hidden;
+    }
+    .letter-hint { font-size: 11px; color: var(--text3); text-align: center; margin-top: 8px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text); color: var(--bg);
+      padding: 8px 20px; border-radius: 99px; font-size: 13px;
+      opacity: 0; transition: opacity .2s, transform .2s;
+      pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Stampa (usata solo se il PDF diretto non è disponibile) */
+    @media print {
+      body { background: #fff; display: block; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; max-width: none; }
+      .card > *:not(#letter-section) { display: none !important; }
+      #letter-section { margin-top: 0; }
+      #letter-section .section-label,
+      #letter-section .letter-hint,
+      #letter-section .action-row { display: none; }
+      .paper { box-shadow: none; border: none; }
+      textarea { color: #000; }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.25rem 1rem; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .action-row { flex-wrap: wrap; }
+    }
+  </style>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>🎅 Letterina a Babbo Natale</h1>
+    <p>Scegli i tuoi desideri per il 2027 e lascia che la letterina si scriva da sola</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Chi scrive</div>
+    <input type="text" id="name" placeholder="Il tuo nome (facoltativo)" maxlength="30" oninput="onName()" />
+  </div>
+
+  <div class="section">
+    <div class="section-label">Come ti sei comportato quest'anno?</div>
+    <div class="grid-3" id="tones"></div>
+  </div>
+
+  <div id="wishes"></div>
+
+  <div class="section">
+    <div class="section-label">Un desiderio tutto tuo</div>
+    <div class="section-note">scrivilo come viene, ci penso io a sistemarlo nella lettera</div>
+    <div class="add-row">
+      <input type="text" id="custom-general" placeholder="es. imparare a fare il pane" maxlength="90" />
+      <button class="btn" id="custom-general-btn">+ Aggiungi</button>
+    </div>
+    <div class="chips" id="chips-g"></div>
+  </div>
+
+  <p class="progress">Desideri nella lista: <strong id="sel-count">0</strong></p>
+  <p class="req-hint" id="req-hint"></p>
+
+  <div class="action-row">
+    <button class="btn" onclick="resetAll()">Ricomincia</button>
+    <button class="btn primary" id="write-btn" onclick="writeLetter(true)" disabled>✉️ Scrivi la letterina</button>
+  </div>
+
+  <div id="letter-section">
+    <div class="section-label" style="margin-top:1.5rem">La tua letterina</div>
+    <div class="paper"><textarea id="letter" spellcheck="false" oninput="autosize()"></textarea></div>
+    <p class="letter-hint">Puoi modificare il testo direttamente qui prima di copiarlo.</p>
+    <div class="action-row">
+      <button class="btn" onclick="writeLetter(false)">🔄 Rigenera</button>
+      <button class="btn" onclick="copyLetter()">📋 Copia</button>
+      <button class="btn" onclick="downloadPdf()">📄 Scarica PDF</button>
+      <button class="btn" id="share-btn" onclick="shareLetter()" style="display:none">📤 Condividi</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Ogni desiderio: i = emoji, t = titolo sulla card, p = frase nella lettera,
+   note = testo piccolo sulla card, inp = campo obbligatorio (p contiene {x}) */
+const WISHES = [
+  { cat: 'Viaggi', items: [
+    { i: '✈️', t: 'Un viaggio da sogno',
+      note: 'Da selezionare per forza... è già prenotato!',
+      p: 'Un viaggio da sogno, di quelli in cui la cosa più difficile è scegliere dove mangiare.' },
+    { i: '🗺️', t: 'Weekend fuori porta',
+      p: 'Qualche weekend fuori porta, con la valigia pronta in meno di dieci minuti. Ti allego alcune possibili idee: {x}.',
+      inp: { label: 'Ti allego alcune possibili idee:', ph: 'scrivi qui le idee per i weekend' } },
+  ]},
+  { cat: 'Amore & benessere', items: [
+    { i: '❤️', t: 'Più tempo insieme',
+      p: 'Più serate sul divano insieme, con la scusa di un film di cui non vedremo mai la fine.' },
+    { i: '💌', t: 'Piccole sorprese',
+      p: 'Piccole sorprese a caso, tipo un biglietto sul cuscino o un tè portato senza motivo. ...per chi legge (no, non Babbo Natale) qualche spunto: {x}.',
+      inp: { label: '...per chi legge (no, non Babbo Natale) qualche spunto:', ph: 'scrivi qui gli spunti' } },
+    { i: '🍳', t: 'Cucinare insieme',
+      p: 'Una cucina piena di profumi e di ricette provate insieme, con pochissimi piatti da lavare (...per Costi). Ricette da provare insieme: {x}.',
+      inp: { label: 'Ricette da provare insieme:', ph: 'scrivi qui le ricette' } },
+    { i: '🏃', t: 'Più sport',
+      p: 'La Costanza di fare sport anche quando fuori ci sono quattro gradi.' },
+  ]},
+  { cat: 'Hobby & tempo libero', items: [
+    { i: '📚', t: 'Leggere di più',
+      p: 'Leggere almeno un libro al mese, e finire quelli che ho lasciato a metà.' },
+    { i: '🎸', t: 'Imparare qualcosa',
+      p: 'Imparare qualcosa di nuovo, ad esempio {x}.',
+      inp: { label: 'Ad esempio...', ph: 'una cosa specifica da imparare' } },
+    { i: '🎲', t: 'Vincere ai giochi',
+      p: 'Vincere ogni tanto ai giochi da tavolo, ma senza arrabbiarsi quando si perde.' },
+    { i: '🍕', t: 'Pizza perfetta',
+      p: 'La pizza homemade perfetta, diventando esperti dei suoi segreti di cottura.' },
+    { i: '🃏', t: 'Burraco',
+      p: 'Almeno una partita a burraco a settimana, con tè e dolcetti, e zero rancori a fine mano (...forse).' },
+  ]},
+];
+
+const TONES = [
+  { icon: '😇', name: 'Angelico', sub: 'Merito la lista dei buoni',
+    intro: [
+      'Quest\'anno ho fatto del mio per meritarmi un posto nella lista dei buoni: ho riordinato, ho sorriso e non ho quasi mai dimenticato di fare la doccia per più di cinque giorni.',
+      'Credo di meritare un bel voto in condotta: ho aiutato, ascoltato e persino cambiato le mutande almeno ogni 3 giorni.',
+    ]},
+  { icon: '😏', name: 'Così così', sub: 'Qualche marachella, ma a fin di bene',
+    intro: [
+      'Ammettiamolo: qualche marachella c\'è stata, ma sempre a fin di bene e con le migliori intenzioni.',
+      'Diciamo che quest\'anno ho alternato momenti di grande bontà ad altri in cui ho rimandato tutto a domani, ma con affetto.',
+    ]},
+  { icon: '😈', name: 'Birichino', sub: 'Confido nella tua clemenza',
+    intro: [
+      'So che il mio nome è comparso più volte nella lista dei cattivi, ma confido nella tua clemenza e nel fatto che i biscotti, alla fine, li hai sempre trovati.',
+      'Non ti dirò di essere stato un angelo, ma ho dalla mia una lista ben scritta e un\'ottima dose di sincerità.',
+      'Non ti dirò di essere stato un angelo, ma a burraco non ho mai barato. Quasi.',
+    ]},
+];
+
+const LEAD  = [
+  'Per il 2027 non chiedo molto (cioè: chiedo parecchio, ma con garbo):',
+  'Per l\'anno nuovo ho una lista corta (diciamo... di media lunghezza):',
+  'Ecco, in ordine sparso, i miei desideri per il 2027:',
+];
+const OUTRO = [
+  'Non serve consegnare tutto sotto l\'albero: anche a rate, nel corso dell\'anno, va benissimo.',
+  'Se qualcosa non dovesse arrivare, farò finta di niente e mi consolerò con una fetta di tiramisù.',
+  'Non ho fretta: se ti serve più tempo per le consegne, l\'anno è lungo e io sono paziente (quasi).',
+  'Mi accontento anche di un "forse l\'anno prossimo", purché arrivi con una fetta di tiramisù.',
+  'Accetto consegne parziali, ritardi e pacchi lasciati dal vicino.',
+  'Ti propongo uno scambio: tu mi esaudisci i desideri e io ti lascio vincere a burraco. Una volta.',
+];
+const PS = [
+  'P.S. Vicino all\'albero ti ho lasciato biscotti e una moka di caffè speziato con panna: la renna riposa, tu no.',
+  'P.S. Se ti serve una mano a impacchettare, sono disponibile con scotch e tanta buona volontà.',
+  'P.S. Ti ho lasciato le chiavi di casa sotto lo zerbino. Scherzo. Ma il biscotto di benvenuto è sul tavolo.',
+  'P.S. Se sbagli qualche consegna non ti preoccupare: ho una lunga esperienza nel fingere sorpresa.',
+];
+
+/* ---------- Stato ---------- */
+const ALL = [];
+WISHES.forEach(g => g.items.forEach(it => { it.id = ALL.length; ALL.push(it); }));
+
+const S = { name: '', tone: 1, selected: new Set(), inputs: {}, custom: [] };
+const inputEls = {};
+const KEY = 'letterina2027v2';
+const MAX_CUSTOM = 25;
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      name: S.name, tone: S.tone, selected: [...S.selected], inputs: S.inputs, custom: S.custom,
+    }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d) return;
+    S.name = typeof d.name === 'string' ? d.name : '';
+    S.tone = Number.isInteger(d.tone) && TONES[d.tone] ? d.tone : 1;
+    S.selected = new Set((d.selected || []).filter(i => ALL[i]));
+    S.inputs = d.inputs && typeof d.inputs === 'object' ? d.inputs : {};
+    S.custom = (Array.isArray(d.custom) ? d.custom : [])
+      .filter(c => c && typeof c.t === 'string' && Number.isInteger(c.s) && c.s >= -1 && c.s < WISHES.length)
+      .slice(0, MAX_CUSTOM);
+  } catch (e) {}
+}
+
+/* ---------- Render ---------- */
+function renderTones() {
+  const box = document.getElementById('tones');
+  box.innerHTML = '';
+  TONES.forEach((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'opt-card' + (S.tone === i ? ' selected' : '');
+    el.onclick = () => { S.tone = i; save(); renderTones(); };
+    el.innerHTML = `<span class="opt-icon">${t.icon}</span>
+      <p class="opt-title">${t.name}</p><p class="opt-sub">${t.sub}</p>`;
+    box.appendChild(el);
+  });
+}
+
+function renderChips(sec) {
+  const box = document.getElementById(sec < 0 ? 'chips-g' : 'chips-' + sec);
+  if (!box) return;
+  box.innerHTML = '';
+  S.custom.forEach(c => {
+    if (c.s !== sec) return;
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    const label = document.createElement('span');
+    label.textContent = c.t;
+    const x = document.createElement('button');
+    x.textContent = '×';
+    x.setAttribute('aria-label', 'Rimuovi');
+    x.onclick = () => {
+      S.custom.splice(S.custom.indexOf(c), 1);
+      renderChips(sec);
+      update();
+    };
+    chip.append(label, x);
+    box.appendChild(chip);
+  });
+}
+
+function bindAdd(inputEl, btnEl, sec) {
+  const add = () => {
+    const v = inputEl.value.trim();
+    if (!v) return;
+    if (S.custom.length >= MAX_CUSTOM) { toast('Hai già un bel po\' di desideri personali 😄'); return; }
+    S.custom.push({ s: sec, t: v });
+    inputEl.value = '';
+    renderChips(sec);
+    update();
+  };
+  btnEl.addEventListener('click', add);
+  inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+}
+
+function renderWishes() {
+  const box = document.getElementById('wishes');
+  box.innerHTML = '';
+  WISHES.forEach((g, gi) => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `<div class="section-label">${g.cat}</div>` +
+      (gi === 0 ? '<div class="section-note">scegli tutti i desideri che vuoi</div>' : '') +
+      '<div class="grid-2 dense"></div>';
+    const grid = sec.querySelector('.grid-2');
+
+    g.items.forEach(it => {
+      const el = document.createElement('div');
+      el.className = 'opt-card' + (it.inp ? ' has-input' : '') + (S.selected.has(it.id) ? ' selected' : '');
+      el.innerHTML = `<span class="opt-icon">${it.i}</span><p class="opt-title">${it.t}</p>` +
+        (it.note ? `<p class="opt-sub">${it.note}</p>` : '');
+
+      let field = null;
+      if (it.inp) {
+        const wrap = document.createElement('div');
+        wrap.className = 'wish-input';
+        wrap.addEventListener('click', e => e.stopPropagation());
+        const lab = document.createElement('label');
+        lab.textContent = it.inp.label + ' (obbligatorio)';
+        field = document.createElement('input');
+        field.type = 'text';
+        field.maxLength = 120;
+        field.placeholder = it.inp.ph;
+        field.value = S.inputs[it.id] || '';
+        field.addEventListener('input', () => { S.inputs[it.id] = field.value; update(); });
+        wrap.append(lab, field);
+        el.appendChild(wrap);
+        inputEls[it.id] = field;
+      }
+
+      el.onclick = () => {
+        if (S.selected.has(it.id)) S.selected.delete(it.id); else S.selected.add(it.id);
+        el.classList.toggle('selected');
+        update();
+        if (field && S.selected.has(it.id) && !field.value.trim()) field.focus();
+      };
+      grid.appendChild(el);
+    });
+
+    const row = document.createElement('div');
+    row.className = 'add-row';
+    row.style.marginTop = '9px';
+    const ai = document.createElement('input');
+    ai.type = 'text';
+    ai.maxLength = 90;
+    ai.placeholder = `Aggiungi un desiderio per «${g.cat}»…`;
+    const ab = document.createElement('button');
+    ab.className = 'btn';
+    ab.textContent = '+ Aggiungi';
+    row.append(ai, ab);
+    bindAdd(ai, ab, gi);
+
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    chips.id = 'chips-' + gi;
+
+    sec.append(row, chips);
+    box.appendChild(sec);
+  });
+  WISHES.forEach((_, gi) => renderChips(gi));
+}
+
+function missingInputs() {
+  return [...S.selected].map(id => ALL[id]).filter(w => w.inp && !(S.inputs[w.id] || '').trim());
+}
+
+function update() {
+  const n = S.selected.size + S.custom.length;
+  const missing = missingInputs();
+  document.getElementById('sel-count').textContent = n;
+  document.getElementById('write-btn').disabled = n === 0 || missing.length > 0;
+  document.getElementById('req-hint').textContent = missing.length
+    ? 'Compila il campo obbligatorio in: ' + missing.map(w => w.t).join(', ')
+    : '';
+  ALL.forEach(w => {
+    if (!w.inp) return;
+    const el = inputEls[w.id];
+    if (el) el.classList.toggle('req', S.selected.has(w.id) && !(S.inputs[w.id] || '').trim());
+  });
+  save();
+}
+
+/* ---------- Azioni ---------- */
+function onName() { S.name = document.getElementById('name').value.trim(); save(); }
+
+function resetAll() {
+  S.selected = new Set(); S.custom = []; S.inputs = {};
+  renderWishes(); renderChips(-1); update();
+  document.getElementById('letter-section').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const cap = s => {
+  s = s.trim();
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  return /[.!?…]$/.test(s) ? s : s + '.';
+};
+const clean = s => (s || '').trim().replace(/[\s.,;:!?]+$/, '');
+
+function buildLetter() {
+  const date = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  const who = S.name ? `sono ${S.name}.` : 'sono io, una delle tante persone con la lista un po\' lunga.';
+
+  const presets = [...S.selected].sort((a, b) => a - b).map(id => {
+    const w = ALL[id];
+    return w.inp ? w.p.replace('{x}', clean(S.inputs[id])) : w.p;
+  });
+  const customs = S.custom
+    .map((c, idx) => ({ c, idx }))
+    .sort((a, b) => ((a.c.s < 0 ? 99 : a.c.s) - (b.c.s < 0 ? 99 : b.c.s)) || (a.idx - b.idx))
+    .map(o => cap(o.c.t));
+  const wishes = [...presets, ...customs];
+
+  return [
+    date,
+    '',
+    'Caro Babbo Natale,',
+    '',
+    `${who} ${pick(TONES[S.tone].intro)}`,
+    '',
+    pick(LEAD),
+    '',
+    ...wishes.map(w => '🎁 ' + w),
+    '',
+    pick(OUTRO),
+    '',
+    'Con affetto,',
+    S.name || 'Una persona in lista d\'attesa',
+    '',
+    pick(PS),
+  ].join('\n');
+}
+
+function writeLetter(scroll) {
+  if (S.selected.size + S.custom.length === 0 || missingInputs().length) return;
+  const ta = document.getElementById('letter');
+  ta.value = buildLetter();
+  const sec = document.getElementById('letter-section');
+  sec.classList.add('show');
+  autosize();
+  if (scroll) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else toast('Nuova versione scritta ✨');
+}
+
+function autosize() {
+  const ta = document.getElementById('letter');
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+
+async function copyLetter() {
+  const ta = document.getElementById('letter');
+  try {
+    await navigator.clipboard.writeText(ta.value);
+  } catch (e) {
+    ta.select();
+    document.execCommand('copy');
+    ta.setSelectionRange(0, 0);
+  }
+  toast('Letterina copiata! 📋');
+}
+
+async function shareLetter() {
+  try {
+    await navigator.share({ title: 'Letterina a Babbo Natale', text: document.getElementById('letter').value });
+  } catch (e) { /* annullato dall'utente */ }
+}
+
+/* Toglie i caratteri che i font standard del PDF non sanno disegnare (emoji, ecc.) */
+function pdfSafe(s) {
+  return s
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/[^\u0000-\u00FF]/gu, '');
+}
+
+function printFallback() {
+  toast('Apro la stampa: scegli «Salva come PDF»');
+  setTimeout(() => window.print(), 300);
+}
+
+function downloadPdf() {
+  const text = document.getElementById('letter').value;
+  if (!text.trim()) return;
+  const lib = window.jspdf;
+  if (!lib || !lib.jsPDF) { printFallback(); return; }
+  try {
+    const doc = new lib.jsPDF({ unit: 'mm', format: 'a4' });
+    const left = 22, width = 166, top = 28, lineH = 8, bottom = 280;
+
+    const rules = () => {
+      doc.setDrawColor(228, 224, 212);
+      doc.setLineWidth(0.15);
+      for (let y = top; y <= bottom; y += lineH) doc.line(left - 6, y, left + width + 6, y);
+    };
+    doc.setFont('times', 'normal');
+    doc.setFontSize(12);
+    doc.setTextColor(30, 30, 28);
+    rules();
+
+    let y = top;
+    const ensure = () => { if (y > bottom) { doc.addPage(); rules(); y = top; } };
+    const put = (str, x) => { ensure(); doc.text(str, x, y - 1.8); };
+
+    text.split('\n').forEach(raw => {
+      const isItem = /^🎁\s*/.test(raw);
+      const body = pdfSafe(raw.replace(/^🎁\s*/, '')).trim();
+      if (!body) { y += lineH; return; }
+      const indent = isItem ? 6 : 0;
+      doc.splitTextToSize(body, width - indent).forEach((ln, k) => {
+        if (isItem && k === 0) put('-', left);
+        put(ln, left + indent);
+        y += lineH;
+      });
+    });
+
+    doc.save('letterina-2027.pdf');
+    toast('PDF scaricato! 📄');
+  } catch (e) {
+    printFallback();
+  }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- Init ---------- */
+load();
+document.getElementById('name').value = S.name;
+if (navigator.share) document.getElementById('share-btn').style.display = '';
+bindAdd(document.getElementById('custom-general'), document.getElementById('custom-general-btn'), -1);
+renderTones();
+renderWishes();
+renderChips(-1);
+update();
+</script>
+</body>
+</html>
