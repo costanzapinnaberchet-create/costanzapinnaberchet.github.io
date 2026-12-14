@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casella 15</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#12352b;font-family:Georgia,serif;color:#3a2a22;padding:16px;box-sizing:border-box}
+  main{background:#fdf6ea;border-radius:20px;padding:28px 20px;width:100%;max-width:360px;text-align:center;box-shadow:0 12px 30px #0006}
+  h1{color:#a8232b;margin:0 0 12px}
+  p{line-height:1.5}
+  button{font:inherit;background:#a8232b;color:#fff;border:0;border-radius:12px;padding:12px 18px;margin:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .griglia button{margin:0;font-size:30px;background:#e9dcc3}
+  #msg{min-height:3em;font-style:italic}
+  #campo{position:relative;height:320px;overflow:hidden;background:#12352b;border-radius:12px;touch-action:none}
+  #campo button{position:absolute;margin:0;padding:6px;background:none;font-size:36px}
+  .albero button{background:#1d5c43;border-radius:50%;width:56px;height:56px;padding:0;font-size:24px;opacity:.45}
+  .albero button.on{opacity:1;background:#ffd45c;box-shadow:0 0 18px #ffb300}
+  .albero div{display:flex;justify-content:center}
+  .ruota-box{position:relative;width:240px;margin:0 auto}
+  .ruota-box::before{content:"▼";position:absolute;top:-16px;left:0;right:0;color:#3a2a22;font-size:26px;z-index:1}
+  #ruota{width:240px;height:240px;border-radius:50%;position:relative;background:conic-gradient(#a8232b 0 120deg,#1d5c43 0 240deg,#c8912e 0);transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+  #ruota span{position:absolute;font-size:44px;transform:translate(-50%,-50%)}
+  button:disabled{cursor:default}
+  .buono{border:3px dashed #a8232b;border-radius:12px;padding:16px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+// ===== PERSONALIZZA QUI =====
+const DEDICA = "Sei il mio regalo preferito, tutto l'anno ❤️";
+// I momenti vanno scritti nell'ordine giusto
+const MOMENTI = [
+  "Costi clown direzione Faedo",
+  "Lunga discussione sulla privatizzazione della sanità e le sue implicazioni etico-personali",
+  "Viaggio a New York",
+  "Primo viaggio continentale extra UE"
+];
+const PREMI = [
+  ["🍝", "Cena cucinata da me, menù scelto da te"],
+  ["👑", "Una giornata \"comandi tu\""],
+  ["🧳", "Gita a sorpresa in un weekend di febbraio"]
+];
+// ============================
+
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const tutti = sel => [...app.querySelectorAll(sel)];
+const schermata = (titolo, html) => app.innerHTML = `<h1>${titolo}</h1>${html}<p id="msg" aria-live="polite"></p>`;
+const msg = t => $("msg").textContent = t;
+const mescola = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+function inizio(){
+  schermata("🎄 15", `<p>C'è una sorpresa per te. Ma te la devi guadagnare.</p><button id="via">Apri la casella</button>`);
+  $("via").onclick = prova1;
+}
+
+function prova1(){
+  schermata("Prova 1 di 5", `<p>Ho nascosto il mio cuore in un pacchetto. Trovalo!</p><div class="griglia">${"<button>🎁</button>".repeat(9)}</div>`);
+  const giusto = Math.floor(Math.random()*9);
+  let tentativi = 0;
+  tutti(".griglia button").forEach((b,i)=>{
+    b.onclick = ()=>{
+      if(i===giusto){ b.textContent="❤️"; msg("Trovato!"); tutti("button").forEach(x=>x.disabled=true); setTimeout(prova2,900); return; }
+      b.textContent="❄️"; b.disabled=true; tentativi++;
+      msg(tentativi<3 ? "Freddo... riprova." : "Dai, ci sei quasi!");
+    };
+  });
+}
+
+function prova2(){
+  let ordine = mescola([0,1,2,3]);
+  if(ordine.join()==="0,1,2,3") ordine.reverse();
+  schermata("Prova 2 di 5", `<p>La nostra storia: tocca i momenti dal primo all'ultimo.</p>${ordine.map(i=>`<button data-i="${i}" style="display:block;width:100%;margin:8px 0">${MOMENTI[i]}</button>`).join("")}`);
+  let prossimo = 0;
+  const bottoni = tutti("button");
+  bottoni.forEach(b=>{
+    b.onclick = ()=>{
+      if(+b.dataset.i===prossimo){
+        b.disabled=true; b.style.background="#1d5c43"; prossimo++;
+        b.textContent = prossimo + ". " + b.textContent;
+        msg(prossimo<4 ? "Giusto!" : "Che memoria!");
+        if(prossimo===4) setTimeout(prova3,1200);
+      } else {
+        prossimo=0;
+        bottoni.forEach(x=>{ x.disabled=false; x.style.background=""; x.textContent=MOMENTI[x.dataset.i]; });
+        msg("Ehm, non è andata così. Da capo!");
+      }
+    };
+  });
+}
+
+function prova3(){
+  schermata("Prova 3 di 5", `<p>Tieni premuto il cuore per scaldarlo.</p><button id="cuore" style="font-size:48px">🤍</button>`);
+  const c = $("cuore");
+  let timer, fatto = false;
+  const premi = ()=>{
+    if(fatto) return;
+    clearTimeout(timer); msg("Ancora un po'...");
+    timer = setTimeout(()=>{ fatto=true; c.textContent="❤️"; msg("Caldissimo!"); setTimeout(prova4,900); },2000);
+  };
+  const molla = ()=>{ if(fatto) return; clearTimeout(timer); msg("Non mollare!"); };
+  c.onpointerdown = premi;
+  c.onpointerup = c.onpointerleave = c.onpointercancel = molla;
+  c.oncontextmenu = e => e.preventDefault();
+  c.onkeydown = e => { if((e.key===" "||e.key==="Enter") && !e.repeat) premi(); };
+  c.onkeyup = molla;
+}
+
+function prova4(){
+  schermata("Prova 4 di 5", `<p>Acchiappa 10 baci in 20 secondi!</p><p><strong id="punti">💋 0/10</strong> · <span id="tempo">20</span>s</p><div id="campo"><button id="parti" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;background:#a8232b">Pronti, via!</button></div>`);
+  $("parti").onclick = ()=>{
+    $("parti").remove();
+    const campo = $("campo");
+    let presi = 0, restano = 20, ultimo = performance.now(), attesa = 0, attivo = true;
+    const baci = new Set();
+    const fine = ()=>{ attivo=false; clearInterval(orologio); baci.forEach(b=>b.el.remove()); baci.clear(); };
+    const orologio = setInterval(()=>{
+      $("tempo").textContent = --restano;
+      if(restano<=0){ fine(); msg("Tempo scaduto! Riprova."); setTimeout(prova4,1500); }
+    },1000);
+    function frame(ora){
+      if(!attivo) return;
+      const dt = Math.min(ora-ultimo,50); ultimo = ora; attesa -= dt;
+      if(attesa<=0){
+        attesa = 550;
+        const el = document.createElement("button");
+        el.textContent = "💋";
+        el.setAttribute("aria-label","bacio");
+        el.style.left = Math.random()*80 + "%";
+        el.style.top = "-50px";
+        const bacio = {el, y:-50};
+        el.onpointerdown = el.onclick = ()=>{
+          if(!attivo || !baci.delete(bacio)) return;
+          el.remove();
+          $("punti").textContent = `💋 ${++presi}/10`;
+          if(presi===10){ fine(); msg("Quanti baci!"); setTimeout(prova5,1000); }
+        };
+        campo.appendChild(el); baci.add(bacio);
+      }
+      baci.forEach(b=>{
+        b.y += dt*0.13; b.el.style.top = b.y+"px";
+        if(b.y>320){ b.el.remove(); baci.delete(b); }
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  };
+}
+
+function prova5(){
+  schermata("Prova 5 di 5", `<p style="font-size:24px">Mi ami?</p><div style="position:relative;height:220px"><button id="si" style="position:absolute;left:15%;top:80px;z-index:1">Sì</button><button id="no" style="position:absolute;left:60%;top:80px">No</button></div>`);
+  const si = $("si"), no = $("no");
+  const frasi = ["Ci hai provato!","Non credo proprio.","Il bottone è timido.","Risposta non disponibile.","Guarda quello a sinistra..."];
+  let fughe = 0;
+  const scappa = e => {
+    e.preventDefault();
+    let x, y;
+    do { x = Math.random()*75; y = Math.random()*170; } while(x<50 && y>30 && y<150);
+    no.style.left = x+"%"; no.style.top = y+"px";
+    si.style.transform = `scale(${1 + Math.min(++fughe,6)*0.12})`;
+    msg(frasi[(fughe-1)%frasi.length]);
+  };
+  no.onpointerenter = no.onpointerdown = no.onclick = scappa;
+  si.onclick = ()=>{ si.disabled=true; no.remove(); msg("Lo sapevo ❤️"); setTimeout(albero,1200); };
+}
+
+function albero(){
+  let n = 0;
+  const riga = k => `<div>${Array.from({length:k},()=>`<button aria-label="luce ${n+1}" data-i="${n++}">💡</button>`).join("")}</div>`;
+  schermata("Gran finale", `<p>Guarda le luci, poi accendile nello stesso ordine.</p><div class="albero">⭐${riga(1)}${riga(2)}${riga(3)}</div><button id="guarda">Mostra la sequenza</button>`);
+  const luci = tutti(".albero button"), guarda = $("guarda");
+  const sequenza = mescola([0,1,2,3,4,5]).slice(0,4);
+  let passo = 0, tocca = false;
+  const lampo = async i => { luci[i].classList.add("on"); await pausa(500); luci[i].classList.remove("on"); await pausa(200); };
+  guarda.onclick = async ()=>{
+    guarda.disabled = true; tocca = false; passo = 0;
+    luci.forEach(l=>l.classList.remove("on"));
+    msg("Guarda bene...");
+    for(const i of sequenza) await lampo(i);
+    tocca = true; msg("Tocca a te!");
+  };
+  luci.forEach((l,i)=>{
+    l.onclick = ()=>{
+      if(!tocca) return;
+      if(i===sequenza[passo]){
+        l.classList.add("on");
+        if(++passo===4){ tocca=false; luci.forEach(x=>x.classList.add("on")); msg("L'albero è acceso! 🎄"); setTimeout(ruota,1800); }
+      } else {
+        tocca = false; guarda.disabled = false; guarda.textContent = "Rivedi la sequenza";
+        luci.forEach(x=>x.classList.remove("on"));
+        msg("Ops, luce sbagliata.");
+      }
+    };
+  });
+}
+
+function ruota(){
+  const posti = ["left:76%;top:35%","left:50%;top:80%","left:24%;top:35%"];
+  schermata("🎉 Ce l'hai fatta!", `<p>Gira la ruota e scopri il tuo premio.</p><div class="ruota-box"><div id="ruota">${PREMI.map((p,i)=>`<span style="${posti[i]}">${p[0]}</span>`).join("")}</div></div><button id="gira">Gira!</button>`);
+  $("gira").onclick = ()=>{
+    $("gira").disabled = true;
+    const k = Math.floor(Math.random()*3);
+    const angolo = k*120 + 60 + (Math.random()*80-40);
+    $("ruota").style.transform = `rotate(${360*5 + 360 - angolo}deg)`;
+    setTimeout(()=>finale(k),4500);
+  };
+}
+
+function finale(k){
+  schermata("❤️", `<p>${DEDICA}</p><div class="buono"><strong>BUONO DEL 15 DICEMBRE</strong><p style="font-size:40px;margin:8px">${PREMI[k][0]}</p><p>${PREMI[k][1]}</p></div><p>Fai uno screenshot e vieni a riscuotere.</p>`);
+}
+
+inizio();
+</script>
+</body>
+</html>
