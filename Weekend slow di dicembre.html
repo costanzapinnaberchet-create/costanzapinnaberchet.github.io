@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend slow di dicembre</title>
+<meta name="claude:search" content="Mini sito di una pagina con il programma di un weekend di dicembre, sabato 19 e domenica 20: una timeline verticale con orari, tre appuntamenti fissi evidenziati (una mostra, una merenda, una partita di basket) e una scelta per il pranzo. Atmosfera di relax invernale, bordeaux e ambra, con neve che cade piano. Si legge scorrendo, pensato per il telefono.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Layout: una colonna stretta, timeline verticale a sinistra, neve sullo sfondo. */
+:root{
+  --bg:#2a0f17; --bg-2:#35131e; --card:#43192a; --line:#6b2d41;
+  --ink:#f6e9e1; --muted:#cfaead; --amber:#f2b45c; --snow:#d3dcec;
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-market" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6H3zM5 13v7h14v-7"/><path d="M9 10a3 3 0 0 1-6 0M15 10a3 3 0 0 1-6 0M21 10a3 3 0 0 1-6 0"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3c0 1.6 1.2 1.6 1.2 3.2M12 3c0 1.6 1.2 1.6 1.2 3.2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="16" cy="9.5" r="1.3"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3.5 5-3.5 8H17M17 3v18"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16M5 20v-7h14v7M5 13c0-2 2-3 3.5-3S10.5 11 12 11s2-1 3.5-1S19 11 19 13M12 7V4"/><path d="M12 4c1 .8 1 1.6 0 2.2-1-.6-1-1.4 0-2.2z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3.2 3.2 3.2 8.8 0 12M18 6c-3.2 3.2-3.2 8.8 0 12"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+</style>
+
+<main>
+
+<header class="hero">
+  <p class="kicker">19–20 dicembre · Roma</p>
+  <h1>Weekend <em>slow</em></h1>
+  <p class="lead">Una mostra, una merenda, una partita. Il resto è plaid, tè e niente fretta.</p>
+
+  <ul class="fixed" aria-label="Orari fissi">
+    <li><span class="t">18:45</span><span class="d">Sabato</span><span class="n">Mostra Aqua</span></li>
+    <li><span class="t">16:30</span><span class="d">Domenica</span><span class="n">Merenda con GGG</span></li>
+    <li><span class="t">20:45</span><span class="d">Domenica</span><span class="n">Avellino–Libertas</span></li>
+  </ul>
+</header>
+<style>
+.hero{padding:56px 20px 40px;max-width:640px;margin:0 auto}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font:400 clamp(60px,18vw,112px)/.92 var(--display);letter-spacing:-.02em;margin:14px 0 18px}
+h1 em{color:var(--amber);font-style:italic}
+.lead{font-size:19px;color:var(--muted);max-width:30ch}
+.fixed{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fixed li{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fixed .t{font:400 30px/1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+.fixed .d{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.fixed .n{font-size:14px;font-weight:500;line-height:1.25}
+@media (max-width:420px){.fixed{grid-template-columns:1fr}.fixed li{flex-direction:row;align-items:baseline;gap:12px}.fixed .d{margin:0;min-width:84px}}
+</style>
+
+<section class="day" aria-labelledby="sab">
+  <div class="dayhead">
+    <span class="num" aria-hidden="true">19</span>
+    <div>
+      <h2 id="sab">Sabato</h2>
+      <p>Lento, poi un po' d'arte.</p>
+    </div>
+  </div>
+
+  <ol class="tl">
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-pin"/></svg></span>
+      <div class="body">
+        <p class="when">11:30</p>
+        <h3>Arriva Alessandro a Ostiense</h3>
+        <p>Si comincia con un caffè e senza fretta.</p>
+      </div>
+    </li>
+
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-plate"/></svg></span>
+      <div class="body">
+        <p class="when">Pranzo</p>
+        <h3>Due strade, scegliete la voglia</h3>
+        <div class="fork" role="group" aria-label="Scelta del pranzo">
+          <button type="button" class="opt" aria-pressed="false" data-k="mercatini">
+            <svg class="ic"><use href="#i-market"/></svg>
+            <span class="ot">Mercatini</span>
+            <span class="od">Giro tra le bancarelle della zona e pranzo fuori.</span>
+            <span class="ok">Scelta</span>
+          </button>
+          <button type="button" class="opt" aria-pressed="false" data-k="casa">
+            <svg class="ic"><use href="#i-home"/></svg>
+            <span class="ot">A casa</span>
+            <span class="od">Si rientra, pranzo tranquillo e coperta.</span>
+            <span class="ok">Scelta</span>
+          </button>
+        </div>
+      </div>
+    </li>
+
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-moon"/></svg></span>
+      <div class="body">
+        <p class="when">Pomeriggio</p>
+        <h3>Riposo</h3>
+        <p>Tè caldo, un libro, una pausa.</p>
+      </div>
+    </li>
+
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-route"/></svg></span>
+      <div class="body">
+        <p class="when">Tardo pomeriggio</p>
+        <h3>Verso il Vaticano</h3>
+        <p>Lasciatevi un po' di margine: la mostra è alle 18:45.</p>
+      </div>
+    </li>
+
+    <li class="ev is-fixed">
+      <span class="node"><svg class="ic"><use href="#i-frame"/></svg></span>
+      <div class="body">
+        <p class="when">18:45 <span class="pill">Orario fisso</span></p>
+        <h3>Mostra Aqua</h3>
+        <p>Biblioteca Vaticana.</p>
+      </div>
+    </li>
+
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-plate"/></svg></span>
+      <div class="body">
+        <p class="when">Sera</p>
+        <h3>Cena e relax</h3>
+        <p>Da concordare con Giadi 😉</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section class="day" aria-labelledby="dom">
+  <div class="dayhead">
+    <span class="num" aria-hidden="true">20</span>
+    <div>
+      <h2 id="dom">Domenica</h2>
+      <p>Tutto a rallentatore.</p>
+    </div>
+  </div>
+
+  <ol class="tl">
+    <li class="ev">
+      <span class="node"><svg class="ic"><use href="#i-cup"/></svg></span>
+      <div class="body">
+        <p class="when">Mattina</p>
+        <h3>Colazione lunga</h3>
+        <p>Nessuna sveglia, nessuna fretta.</p>
+      </div>
+    </li>
+
+    <li class="ev is-fixed">
+      <span class="node"><svg class="ic"><use href="#i-cake"/></svg></span>
+      <div class="body">
+        <p class="when">16:30–18:30 <span class="pill">Orario fisso</span></p>
+        <h3>Merenda con GGG</h3>
+        <p>Dolci, chiacchiere e tazze fumanti.</p>
+      </div>
+    </li>
+
+    <li class="ev is-fixed">
+      <span class="node"><svg class="ic"><use href="#i-ball"/></svg></span>
+      <div class="body">
+        <p class="when">20:45 <span class="pill">Orario fisso</span></p>
+        <h3>Avellino–Libertas</h3>
+        <p>Palla a due. Divano, luci basse, plaid.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<style>
+.day{max-width:640px;margin:0 auto;padding:36px 20px 8px}
+.dayhead{display:flex;align-items:center;gap:18px;margin-bottom:28px}
+.num{font:400 96px/.8 var(--display);color:transparent;-webkit-text-stroke:1.5px var(--amber);letter-spacing:-.02em}
+.dayhead h2{font:400 38px/1 var(--display)}
+.dayhead p{color:var(--muted);margin-top:4px}
+
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:1.5px;background:linear-gradient(var(--line),var(--line))}
+.ev{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:30px}
+.ev:last-child{padding-bottom:12px}
+.node{width:44px;height:44px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);display:grid;place-items:center;position:relative;z-index:1}
+.ic{width:22px;height:22px;fill:none;stroke:var(--snow);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.when{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ev h3{font:400 27px/1.15 var(--display);margin:4px 0 4px}
+.body>p:last-child{color:var(--muted)}
+
+.is-fixed .node{background:var(--amber);border-color:var(--amber)}
+.is-fixed .node .ic{stroke:var(--bg)}
+.is-fixed .when{color:var(--amber)}
+.is-fixed .body{background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:12px 16px 14px;margin-top:-6px}
+.pill{font-size:11px;letter-spacing:.08em;background:var(--amber);color:var(--bg);border-radius:99px;padding:2px 9px}
+
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;position:relative;transition:background .2s,border-color .2s,transform .2s}
+.opt:hover{border-color:var(--snow)}
+.opt:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.opt .ot{font:400 22px/1.1 var(--display)}
+.opt .od{font-size:15px;color:var(--muted);line-height:1.4}
+.opt .ok{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--amber);border-radius:99px;padding:2px 9px;opacity:0;transform:scale(.9);transition:opacity .2s,transform .2s}
+.opt[aria-pressed="true"]{background:var(--card);border-color:var(--amber)}
+.opt[aria-pressed="true"] .ok{opacity:1;transform:none}
+.opt[aria-pressed="true"] .ic{stroke:var(--amber)}
+@media (max-width:460px){.fork{grid-template-columns:1fr}.num{font-size:80px}}
+</style>
+
+<footer class="end">
+  <p class="bye">Buon weekend a tutti <span aria-hidden="true">♥</span></p>
+  <p class="hint">Il pranzo di sabato è ancora da scegliere: toccate la card che vi piace.</p>
+</footer>
+<style>
+.end{max-width:640px;margin:0 auto;padding:56px 20px 72px;border-top:1px solid var(--line);margin-top:24px}
+.bye{font:italic 400 40px/1.1 var(--display);color:var(--amber)}
+.hint{margin-top:10px;color:var(--muted);font-size:15px}
+</style>
+
+</main>
+
+<script>
+(function(){
+  /* Scelta del pranzo: ricordata solo su questo dispositivo, il sito funziona anche senza. */
+  var KEY="weekend-pranzo",btns=[].slice.call(document.querySelectorAll(".opt"));
+  function save(v){try{localStorage.setItem(KEY,v||"")}catch(e){}}
+  function load(){try{return localStorage.getItem(KEY)||""}catch(e){return ""}}
+  function set(k){btns.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===k))});}
+  var cur=load();set(cur);
+  btns.forEach(function(b){b.addEventListener("click",function(){
+    cur=(cur===b.dataset.k)?"":b.dataset.k;set(cur);save(cur);
+    var h=document.querySelector(".hint");
+    if(h)h.textContent=cur?"Pranzo di sabato scelto. Toccate di nuovo per cambiare idea.":"Il pranzo di sabato è ancora da scegliere: toccate la card che vi piace.";
+  });});
+  var h0=document.querySelector(".hint");
+  if(h0&&cur)h0.textContent="Pranzo di sabato scelto. Toccate di nuovo per cambiare idea.";
+
+  /* Neve lenta sullo sfondo. */
+  var c=document.getElementById("snow");
+  if(!c||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var x=c.getContext("2d"),w,h,dpr=Math.min(window.devicePixelRatio||1,2),f=[];
+  function size(){w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);}
+  size();addEventListener("resize",size);
+  var n=Math.round(Math.min(70,Math.max(30,w/12)));
+  for(var i=0;i<n;i++)f.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.6,v:Math.random()*.35+.15,p:Math.random()*6.28,s:Math.random()*.6+.2});
+  function tick(){
+    x.clearRect(0,0,w,h);x.fillStyle="rgba(211,220,236,.55)";
+    f.forEach(function(o){
+      o.y+=o.v;o.p+=.01;o.x+=Math.sin(o.p)*o.s*.4;
+      if(o.y>h+4){o.y=-4;o.x=Math.random()*w}
+      x.globalAlpha=Math.min(1,o.r/2.2);
+      x.beginPath();x.arc(o.x,o.y,o.r,0,6.283);x.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
